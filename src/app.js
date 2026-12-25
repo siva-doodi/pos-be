@@ -14,6 +14,25 @@ app.use(express.json());
 if (process.env.NODE_ENV !== 'test') app.use(morgan('dev'));
 
 app.get('/health', (req, res) => res.json({ status: 'ok' }));
+// Database health check
+app.get('/health/db', async (req, res) => {
+  try {
+    await sequelize.authenticate();
+
+    return res.status(200).json({
+      status: 'ok',
+      database: 'connected',
+    });
+  } catch (error) {
+    console.error('Database health check failed:', error.message);
+
+    return res.status(503).json({
+      status: 'error',
+      database: 'disconnected',
+      message: error.message,
+    });
+  }
+});
 app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(spec, { swaggerOptions: { persistAuthorization: true } }));
 app.get('/api-docs.json', (req, res) => res.json(spec));
 app.use('/api', require('./routes'));
