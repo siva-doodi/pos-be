@@ -4,7 +4,9 @@ const cors = require('cors');
 const helmet = require('helmet');
 const morgan = require('morgan');
 const swaggerUi = require('swagger-ui-express');
+
 const spec = require('./config/swagger');
+const { sequelize } = require('./models');
 const { notFound, errorHandler } = require('./middleware/error');
 
 const app = express();
